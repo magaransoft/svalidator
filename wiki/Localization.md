@@ -25,7 +25,7 @@ val validationResult = validator.validate(using instance) match {
   case invalid: Invalid => invalid.localize(using MyLocalizer)
   case Valid            => Valid
 }
-val bindingResult = summon[TypedBinder[Person]].bind(source, FieldKey.Root).localize(using MyLocalizer)
+val bindingResult = new ObjectBinder().bind[Person](source, FieldKey.Root).localize(using MyLocalizer)
 val bindingAndValidation = bindingValidator.bindAndValidate(source).localize(using MyLocalizer)
 ```
 
