@@ -14,7 +14,7 @@ import com.magaran.svalidator.validation.ResultWithoutData
 
 class PersonBindingValidator extends BindingValidator[Person] {
   override def validate(using instance: Person): ResultWithoutData = WithRules(
-    For(_.firstName) ForField "firstName"
+    For(_.firstName)
       must (_.nonEmpty) withMessage "First name is required"
   )
 }
@@ -39,7 +39,7 @@ class PersonMappingValidator extends MappingBindingValidator[Person] {
   override def validate(using instance: Person) = WithRules(/* rules */)
 }
 
-val summary = new PersonMappingValidator
+val summary = PersonMappingValidator()
   .bindAndValidate[PersonForm](source, form => form.toPerson)
 ```
 

@@ -29,7 +29,7 @@ given TypedBinder[ZipCode] with
               case Some(_) =>
                 BindingFailure(fieldKey, "invalid.zipcode", None)
               case None =>
-                BindingFailure(fieldKey, "required.field", Some(NoSuchElementException()))
+                BindingFailure(fieldKey, "required.field", Some(new NoSuchElementException()))
           case FieldKey.Root =>
             BindingFailure(fieldKey, "invalid.root.binding", None)
       case _ =>

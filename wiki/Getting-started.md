@@ -3,7 +3,7 @@
 
 A library for validation and data binding of scala objects in a fluent and concise manner.
 
-This project is heavily inspired by the [FluentValidation library for .NET](https://github.com/JeremySkinner/FluentValidation) and
+This project is heavily inspired by the [FluentValidation library for .NET](https://github.com/FluentValidation/FluentValidation) and
 licensed under the MIT license.
 
 An [additional library](https://github.com/magaransoft/svalidator-play) is provided for easy integration with the [Play! framework](https://www.playframework.com/).
@@ -11,10 +11,10 @@ An [additional library](https://github.com/magaransoft/svalidator-play) is provi
 Installation
 ============
 
-SValidator is published to Maven Central for Scala 3. Add the following to your `build.sbt`:
+SValidator is published to Maven Central for Scala 3.9.0 or later. Add the following to your `build.sbt`:
 
 ```scala
-libraryDependencies += "com.magaran" %% "svalidator" % "0.1.0"
+libraryDependencies += "com.magaran" %% "svalidator" % "0.3.0"
 ```
 
 Up next: [Basic usage](Basic-Usage.md)

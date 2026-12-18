@@ -5,11 +5,11 @@ You can enforce validation of a field only if another field (or the instance as 
 
 ```scala
 override def validate(using instance: Person) = WithRules(
-  For(_.married) ForField "married"
-    must (_ == false) when (_.age < 18) withMessage "Must be 18 years or older to allow marking marriage",
+  For(_.married)
+    must (_ == false) when (instance.age < 18) withMessage "Must be 18 years or older to allow marking marriage",
 
-  For(_.hasJob) ForField "hasJob"
-    must (_ == false) when (_.age < 21) withMessage "Must be 21 years or older to allow marking a job"
+  For(_.hasJob)
+    must (_ == false) when (instance.age < 21) withMessage "Must be 21 years or older to allow marking a job"
 )
 ```
 
@@ -21,9 +21,9 @@ class PersonValidator extends SimpleValidator[Person] {
 
   override def validate(using instance: Person) = WithRules(
     When(_.age < 21)(
-      For(_.hasJob) ForField "hasJob"
+      For(_.hasJob)
         must (_ == false) withMessage "Must be 21 years or older to allow marking a job",
-      For(_.married) ForField "married"
+      For(_.married)
         must (_ == false) withMessage s"Can't be married at ${instance.age}. Must be 21 years or older"
     )
   )
