@@ -43,8 +43,10 @@ object EssentialValidatorMacros {
       .asExprOf[SimpleListValidationRuleMappableStarterBuilder[A, B, Nothing]]
   }
 
+  // `IterableOnce`: the macro only reads the selector's property name, so it serves both the `Seq` and the
+  // `NonEmptyIterableOnce` forms of `ForEach`; the public signatures keep `IterableOnce` itself (and `Option`) out.
   def ForEachMacro[A, B](
-    propertyExpression: Expr[A => Seq[B]],
+    propertyExpression: Expr[A => IterableOnce[B]],
     exampleAst: Expr[SimpleListValidationRuleMappableStarterBuilder[A, B, Nothing]]
   )(using Quotes, Type[A], Type[B]): Expr[SimpleListValidationRuleMappableStarterBuilder[A, B, Nothing]] = {
     automaticFieldMacro(propertyExpression, exampleAst)
@@ -67,8 +69,9 @@ object EssentialValidatorMacros {
       .asExprOf[ComponentListValidationRuleBuilder[A, B]]
   }
 
+  // `IterableOnce` for the same reason as `ForEachMacro`.
   def ForEachComponentMacro[A, B](
-    propertyExpression: Expr[A => Seq[B]],
+    propertyExpression: Expr[A => IterableOnce[B]],
     exampleAst: Expr[ComponentListValidationRuleBuilder[A, B]]
   )(using Quotes, Type[A], Type[B]): Expr[ComponentListValidationRuleBuilder[A, B]] = {
     automaticFieldMacro(propertyExpression, exampleAst)

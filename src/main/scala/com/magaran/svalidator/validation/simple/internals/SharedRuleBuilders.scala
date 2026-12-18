@@ -1,7 +1,9 @@
 package com.magaran.svalidator.validation.simple.internals
 
+import scala.annotation.targetName
 import scala.Conversion.into
 
+import com.magaran.nonempty.NonEmptyIterableOnce
 import com.magaran.svalidator.validation.FieldInfo
 import com.magaran.svalidator.validation.Invalid
 import com.magaran.svalidator.validation.ResultWithSuccessData
@@ -209,6 +211,26 @@ trait SharedRuleBuilders[Instance] {
     )
   }
 
+  /** The same as the `Seq` form of `ForEach`, for a property holding a non-empty collection: a
+    * [[com.magaran.nonempty.NonEmptyVec NonEmptyVec]] or a [[com.magaran.nonempty.NonEmptySet NonEmptySet]].
+    *
+    * Errors are indexed by the element's position in the collection's iteration order, which for a `NonEmptySet` is the
+    * set's own order.
+    *
+    * @param propertySelector Extractor for the non-empty collection of values to be validated
+    */
+  @targetName("ForEachNonEmpty")
+  inline protected final def ForEach[C](
+    inline propertySelector: Instance => NonEmptyIterableOnce[C]
+  ): SimpleListValidationRuleMappableStarterBuilder[Instance, C, Nothing] = ${
+    // Through the `Seq` form of `RuleForEach`: inline code reaches a protected method through an accessor the
+    // compiler names after the method's source name, so the two forms' accessors would clash despite `@targetName`.
+    EssentialValidatorMacros.ForEachMacro[Instance, C](
+      'propertySelector,
+      '{ RuleForEach { (instance: Instance) => propertySelector(instance).iterator.toVector } ForField "fieldName" }
+    )
+  }
+
   /** Starts a chain to generate a [[com.magaran.svalidator.validation.simple.internals.RuleBuilderWithMessageSet]] for the
     * specified list property.
     *
@@ -226,6 +248,25 @@ trait SharedRuleBuilders[Instance] {
       markIndexesOfErrors = true,
       dependsOnUpstream = None
     )
+
+  /** The same as the `Seq` form of `RuleForEach`, for a non-empty collection: a
+    * [[com.magaran.nonempty.NonEmptyVec NonEmptyVec]] or a [[com.magaran.nonempty.NonEmptySet NonEmptySet]]. The
+    * elements are copied into a `Vector` once per validation, in the collection's iteration order.
+    *
+    * @param expression Extractor for the non-empty collection of values to be validated
+    * @return The continuation builder that will require the property name
+    */
+  @targetName("RuleForEachNonEmpty")
+  protected final def RuleForEach[C](
+    expression: Instance => NonEmptyIterableOnce[C]
+  ): FieldListRequiringSimpleValidatorRuleBuilder[Instance, C] = {
+    val composedFunction: Instance => Seq[C] = x => expression(x).iterator.toVector
+    FieldListRequiringSimpleValidatorRuleBuilder[Instance, C](
+      composedFunction,
+      markIndexesOfErrors = true,
+      dependsOnUpstream = None
+    )
+  }
 
   /** Starts a chain to generate a [[com.magaran.svalidator.validation.simple.internals.RuleBuilderWithMessageSet RuleBuilder]] for the
     * specified optional property, using the name of the property as the field name for messages.  The expression must be a simple property selector (e.g.: _.myProperty or x => x.myProperty)
@@ -322,6 +363,29 @@ trait SharedRuleBuilders[Instance] {
     )
   }
 
+  /** The same as the `Seq` form of `ForEachComponent`, for a property holding a non-empty collection of components: a
+    * [[com.magaran.nonempty.NonEmptyVec NonEmptyVec]] or a [[com.magaran.nonempty.NonEmptySet NonEmptySet]].
+    *
+    * Components are indexed by their position in the collection's iteration order, which for a `NonEmptySet` is the
+    * set's own order.
+    *
+    * @param propertySelector Extractor for the non-empty collection of components to be validated
+    */
+  @targetName("ForEachComponentNonEmpty")
+  inline protected final def ForEachComponent[C](
+    inline propertySelector: Instance => NonEmptyIterableOnce[C]
+  ): ComponentListValidationRuleBuilder[Instance, C] = ${
+    // Through the `Seq` form of `RuleForEachComponent`, for the accessor reason given on the non-empty `ForEach`.
+    EssentialValidatorMacros.ForEachComponentMacro[Instance, C](
+      'propertySelector,
+      '{
+        RuleForEachComponent { (instance: Instance) =>
+          propertySelector(instance).iterator.toVector
+        } ForField "fieldName"
+      }
+    )
+  }
+
   /** Starts a chain to delegate validation of a list of components to an external [[com.magaran.svalidator.validation.Validator Validator]]
     *
     * The results of the delegated validator will have the property name of the component indexed by the position of the
@@ -335,6 +399,21 @@ trait SharedRuleBuilders[Instance] {
     componentListPropertyExpression: Instance => Seq[C]
   ): ComponentListFieldRequiringSimpleValidatorRuleBuilder[Instance, C] =
     ComponentListFieldRequiringSimpleValidatorRuleBuilder[Instance, C](componentListPropertyExpression, true)
+
+  /** The same as the `Seq` form of `RuleForEachComponent`, for a non-empty collection of components: a
+    * [[com.magaran.nonempty.NonEmptyVec NonEmptyVec]] or a [[com.magaran.nonempty.NonEmptySet NonEmptySet]]. The
+    * components are copied into a `Vector` once per validation, in the collection's iteration order.
+    *
+    * @param componentListPropertyExpression Extractor for the non-empty collection of components to be validated
+    * @return The continuation builder that will require the component property name
+    */
+  @targetName("RuleForEachComponentNonEmpty")
+  protected final def RuleForEachComponent[C](
+    componentListPropertyExpression: Instance => NonEmptyIterableOnce[C]
+  ): ComponentListFieldRequiringSimpleValidatorRuleBuilder[Instance, C] = {
+    val composedFunction: Instance => Seq[C] = x => componentListPropertyExpression(x).iterator.toVector
+    ComponentListFieldRequiringSimpleValidatorRuleBuilder[Instance, C](composedFunction, true)
+  }
 
   /** Starts a chain to delegate validation of an optional component to an external [[com.magaran.svalidator.validation.Validator Validator]],
     * using the name of the property as the field name for messages. The component property must be a simple property
