@@ -1,8 +1,8 @@
 package com.magaran.svalidator.issues
 
+import com.magaran.svalidator.validation.functional.ContextualValidator
 import com.magaran.svalidator.validation.Invalid
 import com.magaran.svalidator.validation.MonadicValidator
-import com.magaran.svalidator.validation.functional.ContextualValidator
 import testUtils.Observes
 
 /** Regression for
@@ -45,7 +45,7 @@ class I3 extends Observes:
       val _ = (parentServesCreate, parentServesUpdate)
 
     it("dispatches a child instance through the parent-typed validator"):
-      val familyValidator = new FamilyValidator
+      val familyValidator                                               = new FamilyValidator
       val forCreates: MonadicValidator[CreateCommand, Unit, Unit, Unit] = familyValidator
 
       val result = forCreates.validate(CreateCommand("gizmo"), ())(using ())
