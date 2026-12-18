@@ -1,13 +1,13 @@
 import sbtrelease.ReleaseStateTransformations.*
 
-organization := "com.magaran"
+organization  := "com.magaran"
 pgpSigningKey := Some("E20C31E38E557DEEC82006986DC61FDE08C36DE2")
 
 name := "svalidator"
 
 description := "A library for validation and data binding of scala objects in a fluent and concise manner"
 
-scalaVersion := "3.8.0"
+scalaVersion := "3.9.0"
 
 licenses := Seq("MIT" -> url("https://github.com/magaransoft/svalidator/blob/main/LICENSE"))
 
@@ -23,7 +23,6 @@ scalacOptions ++= Seq(
   "-Wunused:all",
   "-Werror"
 )
-
 
 scmInfo := Some(
   ScmInfo(
@@ -65,6 +64,8 @@ val circeVersion = "0.14.5"
 
 libraryDependencies += "com.magaran" %% "typed-map" % "0.1.0"
 
+libraryDependencies += "com.magaran" %% "non-empty" % "0.1.0"
+
 libraryDependencies ++= Seq("io.circe" %% "circe-core", "io.circe" %% "circe-generic", "io.circe" %% "circe-parser")
   .map(_ % circeVersion)
 
@@ -84,7 +85,7 @@ releaseProcess := Seq[ReleaseStep](
   commitReleaseVersion,
   tagRelease,
   releaseStepCommand("publishSigned"),
-      releaseStepCommand("sonaUpload"),
+  releaseStepCommand("sonaUpload"),
   setNextVersion,
   commitNextVersion,
   pushChanges
