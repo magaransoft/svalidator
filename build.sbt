@@ -7,7 +7,7 @@ name := "svalidator"
 
 description := "A library for validation and data binding of scala objects in a fluent and concise manner"
 
-scalaVersion := "3.8.0"
+scalaVersion := "3.9.0"
 
 licenses := Seq("MIT" -> url("https://github.com/magaransoft/svalidator/blob/main/LICENSE"))
 

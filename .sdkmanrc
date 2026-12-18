@@ -2,4 +2,4 @@
 # Add key=value pairs of SDKs to use below
 java=21.0.5-amzn
 sbt=1.11.7
-scala=3.8.0
+scala=3.9.0
