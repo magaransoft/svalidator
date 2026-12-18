@@ -32,5 +32,8 @@ override def validate(using instance: Person) = WithRules(
   collections of components.
 - Each takes the field name from the property it selects. For an arbitrary expression, use its `Rule` form
   (`RuleForEach`, `RuleForEachComponent`, ...) and name the field with `ForField`.
+- A `RuleForEach` or `RuleForEachComponent` expression that gives a `String` or an `Array` needs `.toSeq`
+  (`RuleForEach(_.code.toSeq) ForField "code"`): with a `Seq` and a non-empty form to choose from, Scala no longer
+  converts the value to a `Seq` on its own.
 
 Up next: [Validating multiple fields](Validating-multiple-fields.md)

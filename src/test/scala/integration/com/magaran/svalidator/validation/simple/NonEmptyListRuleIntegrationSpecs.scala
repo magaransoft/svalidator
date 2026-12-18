@@ -16,6 +16,20 @@ case class Basket(
 
 case class Readings(numbers: Vector[Int], maybeNumber: Option[Int])
 
+case class Submission(code: String, digits: Array[Int], addresses: Array[Address])
+
+/** The `Rule` forms over a `String` and an `Array`, which need `.toSeq` since the non-empty overloads. */
+class SubmissionValidator extends SimpleValidator[Submission] {
+  def validate(using Submission): ResultWithoutData = WithRules(
+    RuleForEach { submission => submission.code.toSeq } ForField "code"
+      must { _.isDigit } withMessage "Must be a digit",
+    RuleForEach { submission => submission.digits.toSeq } ForField "digits"
+      must { _ > 0 } withMessage "Must be a positive number",
+    RuleForEachComponent { submission => submission.addresses.toSeq } ForField "addresses"
+      validateUsing AddressValidator()
+  )
+}
+
 /** The macro forms: `ForEach` and `ForEachComponent`. */
 class BasketValidator extends SimpleValidator[Basket] {
   def validate(using Basket): ResultWithoutData = WithRules(
@@ -148,6 +162,50 @@ class NonEmptyListRuleIntegrationSpecs extends Observes {
              ForEach { _.numbers } must { _ > 0 } withMessage "Must be a positive number"
            )
          }""" should compile
+    }
+  }
+
+  /* Jhin, PR #8, finding 1: with one `RuleForEach`, Scala converted a `String` or an `Array` to the `Seq` it expected.
+   * With two overloads it types the expression first and finds no overload for it, so these need `.toSeq` now. */
+  describe("when a Rule form's expression gives a String or an Array") {
+
+    describe("and the expression converts it with toSeq") {
+      val submission = Submission("3x5", Array(1, -2), Array(validAddress, invalidAddress))
+      val result     = SubmissionValidator().validate(using submission)
+
+      it("should report each failure under its element's index") {
+        failedKeys(result) shouldBe Set("code[1]", "digits[1]", "addresses[1].zip")
+      }
+    }
+
+    describe("and the expression gives it as it is") {
+
+      it("should not compile for a String in RuleForEach") {
+        """new SimpleValidator[Submission] {
+             def validate(using Submission): ResultWithoutData = WithRules(
+               RuleForEach { submission => submission.code } ForField "code"
+                 must { _.isDigit } withMessage "Must be a digit"
+             )
+           }""" shouldNot typeCheck
+      }
+
+      it("should not compile for an Array in RuleForEach") {
+        """new SimpleValidator[Submission] {
+             def validate(using Submission): ResultWithoutData = WithRules(
+               RuleForEach { submission => submission.digits } ForField "digits"
+                 must { _ > 0 } withMessage "Must be a positive number"
+             )
+           }""" shouldNot typeCheck
+      }
+
+      it("should not compile for an Array in RuleForEachComponent") {
+        """new SimpleValidator[Submission] {
+             def validate(using Submission): ResultWithoutData = WithRules(
+               RuleForEachComponent { submission => submission.addresses } ForField "addresses"
+                 validateUsing AddressValidator()
+             )
+           }""" shouldNot typeCheck
+      }
     }
   }
 }
