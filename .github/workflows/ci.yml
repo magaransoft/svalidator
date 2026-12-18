@@ -4,6 +4,7 @@ on:
   push:
     branches: [ main ]
   pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
     branches: [ main ]
 
 permissions:
@@ -12,6 +13,9 @@ permissions:
 jobs:
   ci:
     name: Tests & Docs
+    # Drafts skip CI: review rounds run on the draft, and CI runs once the PR is marked ready (`ready_for_review`).
+    # Pushes to main always run; `github.event.pull_request` only exists on pull request events.
+    if: ${{ github.event_name == 'push' || !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
 
     steps:
