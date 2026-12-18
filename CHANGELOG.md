@@ -9,6 +9,8 @@ breaking signal.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-18
+
 ### Breaking
 
 - **Scala 3.9.0 or later** (#7): svalidator now depends on non-empty, which is built with Scala 3.9.0.
@@ -24,4 +26,11 @@ breaking signal.
   (`com.magaran:non-empty_3` 0.1.0), through their common parent `NonEmptyIterableOnce`. On a `NonEmptySet`, failures
   are indexed in the set's iteration order.
 
-[Unreleased]: https://github.com/magaransoft/svalidator/compare/v0.2.0..HEAD
+### Fixed
+
+- **Documentation** (#11): every README and wiki sample compiles against the current API. Among the fixes: `For`
+  takes its field name from the selector and has no `ForField`; values map binding goes through `TypedBinder`, since
+  `ObjectBinder` is internal; a custom `BindingLanguageConfig` is set through `BindingConfig.languageConfig`.
+
+[Unreleased]: https://github.com/magaransoft/svalidator/compare/v0.3.0..HEAD
+[0.3.0]: https://github.com/magaransoft/svalidator/compare/v0.2.0..v0.3.0
