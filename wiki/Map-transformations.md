@@ -8,7 +8,7 @@ Use `map` in the rule chain to do this once and only if previous rules succeeded
 class PersonValidator extends SimpleValidator[Person] {
 
   override def validate(using instance: Person) = WithRules(
-    For(_.notes) ForField "notes"
+    For(_.notes)
       mustNot (_.isEmpty) withMessage "Notes can not be empty"
       map (_.get)
       must (x => x.nonEmpty && x.head.isLetter) withMessage "Notes must start with a letter"

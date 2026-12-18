@@ -3,4 +3,4 @@
 
 SValidator provides an additional library to allow integration with the [Play! framework](https://www.playframework.com/) for Scala.
 
-Check the documentation on the `svalidator-play` library or the `svalidator-play-sample` application to see it in action.
+See the [svalidator-play](https://github.com/magaransoft/svalidator-play) library and its documentation.

@@ -3,7 +3,7 @@ SValidator [![Tests &amp; Docs](https://github.com/magaransoft/svalidator/action
 
 A library for validation and data binding of scala objects in a fluent and concise manner.
 
-This project is heavily inspired by the [FluentValidation library for .NET](https://github.com/JeremySkinner/FluentValidation) and
+This project is heavily inspired by the [FluentValidation library for .NET](https://github.com/FluentValidation/FluentValidation) and
 licensed under the MIT license.
 
 An [additional library](https://github.com/magaransoft/svalidator-play) is provided for easy integration with the [Play! framework](https://www.playframework.com/).
@@ -11,7 +11,7 @@ An [additional library](https://github.com/magaransoft/svalidator-play) is provi
 Installation
 ============
 
-SValidator is published to Maven Central for Scala 3. Add the following to your `build.sbt`:
+SValidator is published to Maven Central for Scala 3.9.0 or later. Add the following to your `build.sbt`:
 
 ```scala
 libraryDependencies += "com.magaran" %% "svalidator" % "0.3.0"
@@ -44,22 +44,22 @@ class PersonValidator extends SimpleValidator[Person] {
 
   override def validate(using instance: Person) = WithRules(
 
-    For(_.firstName) ForField "firstName"
+    For(_.firstName)
       must (_.nonEmpty) withMessage "First name is required"
       must (_.length <= 32) withMessage "Must have 32 characters or less",
 
-    For(_.lastName) ForField "lastName"
+    For(_.lastName)
       must (_.nonEmpty) withMessage "Last name is required"
       must (_.length <= 32) withMessage "Must have 32 characters or less",
 
-    For(_.age) ForField "age"
+    For(_.age)
       must (_ >= 0) withMessage "Must be a positive number",
 
-    For(_.married) ForField "married"
-      must (_ == false) when (_.age < 18) withMessage "Must be 18 years or older to allow marking marriage",
+    For(_.married)
+      must (_ == false) when (instance.age < 18) withMessage "Must be 18 years or older to allow marking marriage",
 
-    For(_.hasJob) ForField "hasJob"
-      must (_ == false) when (_.age < 21) withMessage "Must be 21 years or older to allow marking a job"
+    For(_.hasJob)
+      must (_ == false) when (instance.age < 21) withMessage "Must be 21 years or older to allow marking a job"
   )
 }
 ```
@@ -94,9 +94,9 @@ class PersonFunctionalValidator
     WhenValidating(instance)
       .withSuccessData(())
       .withRules(
-        For(_.age) ForField "age"
+        For(_.age)
           must (_ >= 0) withMessage "Must be a positive number",
-        For(_.firstName) ForField "firstName"
+        For(_.firstName)
           must (_.nonEmpty) withMessage "First name is required"
       )
 }

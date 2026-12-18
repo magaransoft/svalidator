@@ -33,9 +33,9 @@ class PersonFunctionalValidator
     WhenValidating(instance)
       .withSuccessData(())
       .withRules(
-        For(_.age) ForField "age"
+        For(_.age)
           must (_ >= 0) withMessage "Must be a positive number",
-        For(_.firstName) ForField "firstName"
+        For(_.firstName)
           must (_.nonEmpty) withMessage "First name is required"
       )
 }

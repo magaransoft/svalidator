@@ -19,19 +19,18 @@ object Severity extends TypedKey[Int]
 Attaching metadata
 ==================
 
-Use `withMetadata` after `withMessage` to attach a key-value pair to the failure:
+Use `withMetadata` after `withMessage` to attach a key-value pair to the failure. Each rule takes one entry:
 
 ```scala
 class PersonValidator extends SimpleValidator[Person] {
 
   override def validate(using Person) = WithRules(
-    For(_.lastName) ForField "lastName"
+    For(_.lastName)
       must (_.nonEmpty) withMessage "Last name is required"
       withMetadata ErrorCode -> "ERR_1001",
 
-    For(_.age) ForField "age"
+    For(_.age)
       must (_ >= 0) withMessage "Must be a positive number"
-      withMetadata ErrorCode -> "ERR_1002"
       withMetadata Severity -> 1
   )
 }
@@ -40,7 +39,7 @@ class PersonValidator extends SimpleValidator[Person] {
 You can also generate metadata dynamically based on the field value:
 
 ```scala
-For(_.age) ForField "age"
+For(_.age)
   must (_ >= 0) withMessage "Must be positive"
   withMetadata (age => ErrorCode -> s"invalid_age_$age")
 ```
