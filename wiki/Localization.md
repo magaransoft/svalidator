@@ -40,41 +40,26 @@ If you don't want localization, use `Localizer.NoLocalization`.
 Localization in functional validators
 =====================================
 
-Functional validators handle localization differently. Instead of calling `.localize()` on the result, the `Localizer`
-is provided as a given parameter to `withRules`, which applies it automatically before returning the `Either`.
-
-```scala
-given Localizer = MyLocalizer
-
-val result = validator.validate(person, inputData)(using context)
-// result is already localized — no need to call .localize()
-```
-
-Inside your validator, the `withRules` method picks up the `Localizer` from the calling scope:
-
-```scala
-class PersonFunctionalValidator
-  extends FunctionalValidator[Person, RegistrationData, RequestContext, Unit] {
-
-  override def validate(instance: Person, inputData: RegistrationData)(using ctx: RequestContext)
-      : Either[Invalid, Unit] =
-    WhenValidating(instance)
-      .withSuccessData(())
-      .withRules(  // accepts an implicit Localizer here
-        For(_.firstName)
-          must (_.nonEmpty) withMessage "required.field"
-      )
-}
-```
-
-If no `Localizer` is in scope, `Localizer.NoLocalization` is used by default.
+Functional validators handle localization differently. Instead of calling `.localize()` on the result, `withRules`
+takes a `Localizer` as a given and applies it before returning the `Either`. That given is resolved where `withRules`
+is called, inside your validator: a `given Localizer` next to the code that calls `validate` doesn't reach it. If no
+`Localizer` is in scope there, `Localizer.NoLocalization` is used.
 
 The common pattern is to have your context type implement `Localizer`. Since the context is already a given parameter
 in the `validate` method, `withRules` picks it up automatically — no extra wiring needed:
 
 ```scala
+import java.util.Locale
+import java.util.ResourceBundle
+
+import com.magaran.svalidator.validation.Invalid
+import com.magaran.svalidator.validation.Localizer
+import com.magaran.svalidator.validation.functional.FunctionalValidator
+
 case class RequestContext(locale: Locale) extends Localizer {
-  def localize(input: String): String = // look up translation for locale
+  private val messages = ResourceBundle.getBundle("messages", locale)
+
+  def localize(input: String): String = if (messages.containsKey(input)) messages.getString(input) else input
 }
 
 class PersonFunctionalValidator
@@ -89,9 +74,21 @@ class PersonFunctionalValidator
           must (_.nonEmpty) withMessage "required.field"
       )
 }
+
+val context = RequestContext(Locale.forLanguageTag("es"))
+val result = PersonFunctionalValidator().validate(person, inputData)(using context)
+// result is already localized — no need to call .localize()
 ```
 
-This is the intended design for localization in functional validators.
+This is the intended design for localization in functional validators. To use a fixed `Localizer` instead, pass it to
+`withRules` explicitly:
+
+```scala
+.withRules(
+  For(_.firstName)
+    must (_.nonEmpty) withMessage "required.field"
+)(using MyLocalizer)
+```
 
 Error message key conventions
 =============================
