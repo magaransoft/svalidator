@@ -13,6 +13,8 @@ A custom binder must implement `TypedBinder[A]` and return a `BindingPass` or `B
 import com.magaran.svalidator.binding.*
 import com.magaran.svalidator.binding.binders.TypedBinder
 import com.magaran.svalidator.binding.config.BindingConfig
+import com.magaran.svalidator.FieldKey
+import com.magaran.svalidator.NestedFieldKey
 
 final case class ZipCode(value: String)
 
@@ -29,7 +31,7 @@ given TypedBinder[ZipCode] with
               case Some(_) =>
                 BindingFailure(fieldKey, "invalid.zipcode", None)
               case None =>
-                BindingFailure(fieldKey, "required.field", Some(NoSuchElementException()))
+                BindingFailure(fieldKey, "required.field", Some(new NoSuchElementException()))
           case FieldKey.Root =>
             BindingFailure(fieldKey, "invalid.root.binding", None)
       case _ =>

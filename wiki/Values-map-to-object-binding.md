@@ -12,15 +12,19 @@ Binding operates on a `Source`:
 - `ValuesMap` for `Map[String, Seq[String]]`
 - `JsonCursor` for JSON strings
 
-The main binding entry point is `ObjectBinder.bind`, which uses a `TypedBinder[A]` to bind an instance of `A`.
+Binding goes through an `ObjectBinder`, which uses a `TypedBinder[A]` to bind an instance of `A`. Create one with
+`new ObjectBinder()`: it normalizes the source's keys before binding (`tags.0` reads as `tags[0]`), and localizes the
+result's messages with the `Localizer` in scope.
 
 ```scala
 import com.magaran.svalidator.binding.*
 import com.magaran.svalidator.binding.binders.special.ObjectBinder
+import com.magaran.svalidator.binding.binders.TypedBinder
 import com.magaran.svalidator.binding.config.BindingConfig
 import com.magaran.svalidator.validation.Localizer
+import com.magaran.svalidator.FieldKey
 
-case class Person(firstName: String, lastName: String, age: Int) derives com.magaran.svalidator.binding.binders.TypedBinder
+case class Person(firstName: String, lastName: String, age: Int) derives TypedBinder
 
 given BindingConfig = BindingConfig.default
 given BindingContext = BindingContext.empty
@@ -29,8 +33,11 @@ given Localizer = Localizer.NoLocalization
 val dataMap = Map("firstName" -> Seq("John"), "lastName" -> Seq("Smith"), "age" -> Seq("15"))
 val source = ValuesMap(dataMap)
 
-val result = ObjectBinder.bind[Person](source, FieldKey.Root)
+val binder = new ObjectBinder()
+val result = binder.bind[Person](source, FieldKey.Root)
 ```
+
+To bind and validate in one step, use a binding validator instead (see [Binding validators](Binding-validators.md)).
 
 Binding results
 ===============
@@ -60,11 +67,11 @@ or by providing a `given`:
 given TypedBinder[Person] = TypedBinder.derived
 ```
 
-For JSON binding, use `bindJson`:
+For JSON binding, use `bindJson`. A string that is not valid JSON gives a `BindingFailure` under `invalid.json`:
 
 ```scala
 val json = """{"firstName":"John","lastName":"Smith","age":15}"""
-val result = ObjectBinder.bindJson[Person](json, FieldKey.Root)
+val result = binder.bindJson[Person](json, FieldKey.Root)
 ```
 
 Up next: [Custom binders](Custom-binders.md)

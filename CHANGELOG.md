@@ -9,6 +9,8 @@ breaking signal.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-21
+
 ### Breaking
 
 - **Scala 3.9.0 or later** (#7): svalidator now depends on non-empty, which is built with Scala 3.9.0.
@@ -24,4 +26,17 @@ breaking signal.
   (`com.magaran:non-empty_3` 0.1.0), through their common parent `NonEmptyIterableOnce`. On a `NonEmptySet`, failures
   are indexed in the set's iteration order.
 
-[Unreleased]: https://github.com/magaransoft/svalidator/compare/v0.2.0..HEAD
+### Fixed
+
+- **Localizing binding failures** (#11): binding now localizes a JSON string that does not parse with the `Localizer`
+  in scope, like every other failure; it used to keep the raw `invalid.json` key. And `Localizer.NoLocalization` no
+  longer marks a binding failure as localized, so a later `localize` translates it, as it already did for a rule that
+  failed.
+- **Documentation** (#11): corrected the README and wiki examples for the current API. Among the fixes: `For` takes
+  its field name from the selector and has no `ForField`; binding goes through a `new ObjectBinder()` instance, since
+  only its companion object is internal; a custom `BindingLanguageConfig` is set through
+  `BindingConfig.languageConfig` and exports the messages it keeps from the default one; binding localizes with the
+  `Localizer` in scope while it runs; a functional validator's `Localizer` is resolved inside the validator.
+
+[Unreleased]: https://github.com/magaransoft/svalidator/compare/v0.3.0..HEAD
+[0.3.0]: https://github.com/magaransoft/svalidator/compare/v0.2.0..v0.3.0

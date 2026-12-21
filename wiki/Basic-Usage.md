@@ -24,23 +24,23 @@ import com.magaran.svalidator.validation.simple.SimpleValidator
 class PersonValidator extends SimpleValidator[Person] {
 
   override def validate(using instance: Person) = WithRules(
-    For(_.firstName) ForField "firstName"
+    For(_.firstName)
       must (_.nonEmpty) withMessage "First name is required"
       must (_.length <= 32) withMessage "Must have 32 characters or less",
 
-    For(_.lastName) ForField "lastName"
+    For(_.lastName)
       must (_.nonEmpty) withMessage "Last name is required"
       must (_.length <= 32) withMessage "Must have 32 characters or less",
 
-    For(_.age) ForField "age"
+    For(_.age)
       must (_ >= 0) withMessage "Must be a positive number"
   )
 }
 ```
 
-`WithRules` receives a varargs list of `RuleBuilder` instances. Each chain starts with `For` and must set a field name
-using `ForField`. Use `must`/`mustNot` and end each rule with `withMessage`. If a rule fails, further rules in the same
-chain will not be evaluated.
+`WithRules` receives a varargs list of `RuleBuilder` instances. Each chain starts with `For`, which takes the field name
+from the property it selects (`firstName` for `_.firstName`). Use `must`/`mustNot` and end each rule with `withMessage`.
+If a rule fails, further rules in the same chain will not be evaluated.
 
 If you need to validate an arbitrary expression (not a simple property selector), use `RuleFor` instead of `For` and
 manually provide the field name.
