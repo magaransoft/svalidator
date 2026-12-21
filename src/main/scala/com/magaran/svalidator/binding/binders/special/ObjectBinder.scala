@@ -44,7 +44,7 @@ sealed class ObjectBinder protected[svalidator] (fireEvents: Boolean):
             )
           ),
           Some(invalid.failure)
-        )(using source)
+        )(using source).localize
       case source: Source =>
         val normalizedSource = source.normalize
         val result           = binder.bind(normalizedSource, fieldKey)

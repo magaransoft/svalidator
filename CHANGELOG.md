@@ -28,6 +28,10 @@ breaking signal.
 
 ### Fixed
 
+- **Localizing binding failures** (#11): binding now localizes a JSON string that does not parse with the `Localizer`
+  in scope, like every other failure; it used to keep the raw `invalid.json` key. And `Localizer.NoLocalization` no
+  longer marks a binding failure as localized, so a later `localize` translates it, as it already did for a rule that
+  failed.
 - **Documentation** (#11): corrected the README and wiki examples for the current API. Among the fixes: `For` takes
   its field name from the selector and has no `ForField`; binding goes through a `new ObjectBinder()` instance, since
   only its companion object is internal; a custom `BindingLanguageConfig` is set through

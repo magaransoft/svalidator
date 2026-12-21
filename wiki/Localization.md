@@ -7,8 +7,9 @@ has no messages to translate, so on a `ValidationResult` you localize the `Inval
 Provide a `Localizer` and call `localize` to translate message keys into localized strings. All formatting values are
 preserved and applied after localization.
 
-Binding localizes when it runs, with the `Localizer` in scope, so give it before binding. A result bound under
-`Localizer.NoLocalization` is already marked localized, and a later `localize` leaves its keys as they are.
+Binding localizes every failure when it runs, with the `Localizer` in scope: a missing or invalid field, a JSON string
+that does not parse, and a rule that fails in a binding validator. `Localizer.NoLocalization` translates nothing and
+leaves each failure open to a later `localize`.
 
 ```scala
 import com.magaran.svalidator.validation.Localizer

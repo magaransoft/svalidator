@@ -21,10 +21,14 @@ final case class FieldError(fieldKey: FieldKey, messageParts: MessageParts, alre
   /** Returns a field error with localized messageParts generated passing the given localizer to
     * [[com.magaran.svalidator.validation.MessageParts#localize MessageParts.localize]]'s method.
     *
+    * `Localizer.NoLocalization` translates nothing, so it returns this error as it is, still open to a later
+    * localization, as [[com.magaran.svalidator.validation.ValidationFailure#localize ValidationFailure.localize]]
+    * does.
+    *
     * @param localizer Localizer to apply to the [[com.magaran.svalidator.validation.MessageParts MessageParts]]
     */
   def localize(using localizer: Localizer): FieldError =
-    if alreadyLocalized then this
+    if alreadyLocalized || localizer.eq(Localizer.NoLocalization) then this
     else FieldError(fieldKey, messageParts.localize, alreadyLocalized = true)
 
   /** Converts this field error to an equivalent validation failure */
