@@ -82,9 +82,10 @@ val result = PersonFunctionalValidator().validate(person, inputData)(using conte
 ```
 
 The sample reads its messages from your application's resources, so those files have to exist: one
-`messages_<language>.properties` for each language you serve, and a `messages.properties` that any other locale falls
-back on. If it finds no file it can use for the locale, `ResourceBundle.getBundle` throws `MissingResourceException`
-when the context is created.
+`messages_<language>.properties` for each language you serve, and a `messages.properties` as the last resort. For a
+locale with no file of its own, Java first tries the JVM's default locale and only then `messages.properties`, so on
+servers with different default locales the same request can come back in different languages. If it finds no file it
+can use, `ResourceBundle.getBundle` throws `MissingResourceException` when the context is created.
 
 ```properties
 # src/main/resources/messages.properties
