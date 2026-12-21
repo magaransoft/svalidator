@@ -21,7 +21,7 @@ object MyLocalizer extends Localizer {
 }
 ```
 
-Usage examples:
+Usage examples, where `validator` is a `SimpleValidator`:
 
 ```scala
 val validationResult = validator.validate(using instance) match {
