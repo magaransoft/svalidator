@@ -20,9 +20,19 @@ class PersonBindingValidator extends BindingValidator[Person] {
 }
 ```
 
-You can then bind and validate from a `Source` or JSON string:
+You can then bind and validate from a `Source` or JSON string. `bindAndValidate` needs a `BindingConfig`, a
+`BindingContext` and a `Localizer` in scope, and the result comes back localized with that `Localizer` (see
+[Localization](Localization.md)):
 
 ```scala
+import com.magaran.svalidator.binding.BindingContext
+import com.magaran.svalidator.binding.config.BindingConfig
+import com.magaran.svalidator.validation.Localizer
+
+given BindingConfig = BindingConfig.default
+given BindingContext = BindingContext.empty
+given Localizer = Localizer.NoLocalization
+
 val summary = personBindingValidator.bindAndValidate(source)
 val summaryFromJson = personBindingValidator.bindAndValidate(jsonString)
 ```

@@ -7,6 +7,9 @@ has no messages to translate, so on a `ValidationResult` you localize the `Inval
 Provide a `Localizer` and call `localize` to translate message keys into localized strings. All formatting values are
 preserved and applied after localization.
 
+Binding localizes when it runs, with the `Localizer` in scope, so give it before binding. A result bound under
+`Localizer.NoLocalization` is already marked localized, and a later `localize` leaves its keys as they are.
+
 ```scala
 import com.magaran.svalidator.validation.Localizer
 
@@ -25,8 +28,11 @@ val validationResult = validator.validate(using instance) match {
   case invalid: Invalid => invalid.localize(using MyLocalizer)
   case Valid            => Valid
 }
-val bindingResult = new ObjectBinder().bind[Person](source, FieldKey.Root).localize(using MyLocalizer)
-val bindingAndValidation = bindingValidator.bindAndValidate(source).localize(using MyLocalizer)
+
+given Localizer = MyLocalizer
+
+val bindingResult = new ObjectBinder().bind[Person](source, FieldKey.Root)
+val bindingAndValidation = bindingValidator.bindAndValidate(source)
 ```
 
 If you don't want localization, use `Localizer.NoLocalization`.
