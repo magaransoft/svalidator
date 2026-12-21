@@ -39,8 +39,8 @@ BindingLanguageConfig
 
 `BindingLanguageConfig` controls the error messages returned when binding fails. To customize them, implement the
 trait and set it as the `languageConfig` of your `BindingConfig`: binding reads it from there, so a `given
-BindingLanguageConfig` of its own changes nothing. The trait has no default to extend, so implement every method,
-delegating the ones you keep to `BindingLanguageConfig.defaultConfig`:
+BindingLanguageConfig` of its own changes nothing. The trait has no default to extend: define the messages you
+change, and export the rest from `BindingLanguageConfig.defaultConfig`, leaving out the ones you define:
 
 ```scala
 import com.magaran.svalidator.binding.config.BindingLanguageConfig
@@ -50,14 +50,12 @@ import com.magaran.svalidator.validation.MessageParts
 
 object SpanishBindingMessages extends BindingLanguageConfig {
   private val default = BindingLanguageConfig.defaultConfig
+  export default.{ invalidIntegerMessage as _, noValueProvidedMessage as _, * }
 
   def noValueProvidedMessage(fieldKey: FieldKey) =
     MessageParts("campo.requerido", Nil)
   def invalidIntegerMessage(fieldKey: NestedFieldKey, fieldValue: String) =
     MessageParts("entero.invalido", List(fieldValue))
-  def invalidBooleanMessage(fieldKey: NestedFieldKey, fieldValue: String) =
-    default.invalidBooleanMessage(fieldKey, fieldValue)
-  // ... the remaining methods, delegated to `default` the same way
 }
 ```
 
