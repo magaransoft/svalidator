@@ -81,6 +81,19 @@ val result = PersonFunctionalValidator().validate(person, inputData)(using conte
 // result is already localized — no need to call .localize()
 ```
 
+The sample reads its messages from your application's resources, so those files have to exist: one
+`messages_<language>.properties` for each language you serve, and a `messages.properties` that any other locale falls
+back on. If it finds no file it can use for the locale, `ResourceBundle.getBundle` throws `MissingResourceException`
+when the context is created.
+
+```properties
+# src/main/resources/messages.properties
+required.field=Field is required
+
+# src/main/resources/messages_es.properties
+required.field=Campo requerido
+```
+
 This is the intended design for localization in functional validators. To use a fixed `Localizer` instead, pass it to
 `withRules` explicitly:
 
